@@ -90,8 +90,8 @@ EOF
 EOF
   fi
   if [ "$ENABLE_SERVICE" = 1 ]; then
-    echo "[dry-run] Would run systemctl daemon-reload and enable --now opencode-cloudflare@$TARGET_USER.service"
-    [ "$WITH_SEEDER" = 1 ] && echo "[dry-run] Would enable --now opencode-seed-session@$TARGET_USER.timer"
+    echo "[dry-run] Would run systemctl daemon-reload and enable + restart opencode-cloudflare@$TARGET_USER.service"
+    [ "$WITH_SEEDER" = 1 ] && echo "[dry-run] Would enable + restart opencode-seed-session@$TARGET_USER.timer"
   fi
   exit 0
 fi
@@ -131,9 +131,11 @@ fi
 
 if [ "$ENABLE_SERVICE" = 1 ]; then
   systemctl daemon-reload
-  systemctl enable --now "opencode-cloudflare@$TARGET_USER.service"
+  systemctl enable "opencode-cloudflare@$TARGET_USER.service"
+  systemctl restart "opencode-cloudflare@$TARGET_USER.service"
   if [ "$WITH_SEEDER" = 1 ]; then
-    systemctl enable --now "opencode-seed-session@$TARGET_USER.timer"
+    systemctl enable "opencode-seed-session@$TARGET_USER.timer"
+    systemctl restart "opencode-seed-session@$TARGET_USER.timer"
   fi
 fi
 

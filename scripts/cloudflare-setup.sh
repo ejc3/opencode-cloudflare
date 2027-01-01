@@ -114,10 +114,16 @@ API="https://api.cloudflare.com/client/v4"
 
 cf_api() {
   local method="$1" path="$2" body="${3:-}"
-  local resp
+  local resp body_file=""
   if [ -n "$body" ]; then
+    body_file=$(umask 077 && mktemp)
+    printf '%s' "$body" > "$body_file"
     resp=$(printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_API_TOKEN" | \
-      curl -fsS -X "$method" -H @- -H 'Content-Type: application/json' --data-binary "$body" "$API$path")
+      curl -fsS -X "$method" -H @- -H 'Content-Type: application/json' --data-binary "@$body_file" "$API$path") || {
+      rm -f "$body_file"
+      return 1
+    }
+    rm -f "$body_file"
   else
     resp=$(printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_API_TOKEN" | \
       curl -fsS -X "$method" -H @- "$API$path")

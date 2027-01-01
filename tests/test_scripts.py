@@ -187,6 +187,8 @@ class ShellScriptsAndSkillTests(unittest.TestCase):
     def test_cloudflare_setup_rejects_unmanaged_existing_policies(self):
         script_text = (SCRIPTS / "cloudflare-setup.sh").read_text(encoding="utf-8")
         self.assertIn("refusing to reuse Access app with unmanaged policies", script_text)
+        self.assertIn('--data-binary "@$body_file"', script_text)
+        self.assertNotIn('--data-binary "$body"', script_text)
 
     def test_verify_validation(self):
         bad = subprocess.run(
