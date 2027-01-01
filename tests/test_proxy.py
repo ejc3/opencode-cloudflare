@@ -33,6 +33,9 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("listen 127.0.0.1:49375;", config)
         self.assertIn("proxy_pass http://127.0.0.1:49374;", config)
         self.assertIn('Authorization "' + AUTH + '";', config)
+        self.assertIn('X-Content-Type-Options "nosniff"', config)
+        self.assertIn('Referrer-Policy "no-referrer"', config)
+        self.assertIn("etag off;", config)
         self.assertNotIn(PASSWORD, config)
 
     def test_invalid_hostnames(self):
@@ -205,6 +208,7 @@ class HTTPTests(unittest.TestCase):
                 response = self.request(path)
                 self.assertEqual(response.status, 200)
                 self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
                 self.assertTrue(response.getheader("Content-Type").startswith(content_type))
                 body = response.read()
                 self.assertEqual(body, (MODULE.parent / filename).read_bytes())
@@ -213,6 +217,8 @@ class HTTPTests(unittest.TestCase):
                 self.assertEqual(len(self.backend.seen), calls)
                 if path == "/sw.js":
                     self.assertEqual(response.getheader("Service-Worker-Allowed"), "/")
+                else:
+                    self.assertEqual(response.getheader("Referrer-Policy"), "no-referrer")
 
     def test_recovery_assets_allow_only_get_and_head(self):
         for path in ("/sw.js", "/auth/access-refresh"):

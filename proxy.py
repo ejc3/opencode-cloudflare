@@ -12,10 +12,15 @@ from pathlib import Path
 
 
 def prepare_assets(runtime):
+    source = Path(__file__).resolve().parent
     for name in ("service-worker.js", "access-refresh.html"):
-        path = Path(runtime) / name
-        path.write_bytes((Path(__file__).resolve().parent / name).read_bytes())
-        path.chmod(0o600)
+        target = Path(runtime) / name
+        content = (source / name).read_bytes()
+        if not target.exists() or target.read_bytes() != content:
+            temporary = target.with_suffix(target.suffix + ".new")
+            temporary.write_bytes(content)
+            temporary.chmod(0o600)
+            temporary.replace(target)
 
 
 def configuration(spec, password, runtime):
@@ -46,14 +51,21 @@ http {{
         location = /sw.js {{
             if ($request_method !~ "^(GET|HEAD)$") {{ return 405; }}
             default_type application/javascript;
+            etag off;
+            if_modified_since off;
             add_header Cache-Control "no-store" always;
             add_header Service-Worker-Allowed "/" always;
+            add_header X-Content-Type-Options "nosniff" always;
             alias {runtime}/service-worker.js;
         }}
         location = /auth/access-refresh {{
             if ($request_method !~ "^(GET|HEAD)$") {{ return 405; }}
             default_type text/html;
+            etag off;
+            if_modified_since off;
             add_header Cache-Control "no-store" always;
+            add_header X-Content-Type-Options "nosniff" always;
+            add_header Referrer-Policy "no-referrer" always;
             alias {runtime}/access-refresh.html;
         }}
         location / {{
