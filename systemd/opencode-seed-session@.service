@@ -1,0 +1,10 @@
+[Unit]
+Description=Seed OpenCode project sessions for %i
+After=opencode-cloudflare@%i.service
+
+[Service]
+Type=oneshot
+User=%i
+Environment=HOME=/home/%i
+WorkingDirectory=/home/%i
+ExecStart=/usr/local/bin/opencode-seed-session --from /home/%i/.config/opencode/seed-dirs.txt --from-tmux

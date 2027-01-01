@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically seed OpenCode project sessions for %i
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Unit=opencode-seed-session@%i.service
+
+[Install]
+WantedBy=timers.target
