@@ -184,6 +184,10 @@ class ShellScriptsAndSkillTests(unittest.TestCase):
         )
         self.assertNotEqual(bad_acct.returncode, 0)
 
+    def test_cloudflare_setup_rejects_unmanaged_existing_policies(self):
+        script_text = (SCRIPTS / "cloudflare-setup.sh").read_text(encoding="utf-8")
+        self.assertIn("refusing to reuse Access app with unmanaged policies", script_text)
+
     def test_verify_validation(self):
         bad = subprocess.run(
             ["bash", str(SCRIPTS / "verify.sh"), "--hostname", "bad host"],
@@ -196,6 +200,7 @@ class ShellScriptsAndSkillTests(unittest.TestCase):
         self.assertTrue(skill.startswith("---\n"))
         self.assertIn("name: opencode-cloudflare\n", skill)
         self.assertIn("description:", skill)
+        self.assertIn("git clone https://github.com/ejc3/opencode-cloudflare.git", skill)
         self.assertIn("scripts/cloudflare-setup.sh", skill)
         self.assertIn("scripts/install.sh", skill)
         self.assertIn("scripts/verify.sh", skill)

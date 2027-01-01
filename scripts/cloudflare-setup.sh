@@ -165,13 +165,26 @@ print(json.dumps({
 fi
 
 POLICIES_JSON=$(cf_api GET "/accounts/$ACCOUNT_ID/access/apps/$APP_ID/policies")
-POLICY_ID=$(python3 -c '
+POLICY_CHECK=$(python3 -c '
 import json, sys
-for pol in json.load(sys.stdin).get("result") or []:
-    if pol.get("name") == "OpenCode allowed emails":
-        print(pol["id"])
-        break
+policies = json.load(sys.stdin).get("result") or []
+managed_id = ""
+unexpected = []
+for pol in policies:
+    if pol.get("name") == "OpenCode allowed emails" and not managed_id:
+        managed_id = pol.get("id") or ""
+    else:
+        unexpected.append("%s (decision=%s, id=%s)" % (pol.get("name", "<unnamed>"), pol.get("decision", "?"), pol.get("id", "?")))
+if unexpected:
+    sys.stderr.write(
+        "cloudflare-setup.sh: refusing to reuse Access app with unmanaged policies (could widen access beyond --email): "
+        + "; ".join(unexpected)
+        + "\nRemove or reconcile those policies in Cloudflare Access first.\n"
+    )
+    sys.exit(1)
+print(managed_id)
 ' <<< "$POLICIES_JSON")
+POLICY_ID="$POLICY_CHECK"
 
 POLICY_BODY=$(python3 -c '
 import json, sys

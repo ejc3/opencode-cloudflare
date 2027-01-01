@@ -17,6 +17,15 @@ Use this skill when setting up, auditing, or troubleshooting an OpenCode 2 web d
 
 ## Workflow
 
+### 0. Obtain the repository
+
+If your current working directory is not already a checkout of `ejc3/opencode-cloudflare` (containing `proxy.py` and `scripts/install.sh`), clone it first and run the commands below from that directory:
+
+```sh
+git clone https://github.com/ejc3/opencode-cloudflare.git ~/opencode-cloudflare
+cd ~/opencode-cloudflare
+```
+
 ### 1. Check prerequisites
 
 Verify the target Linux host has:
